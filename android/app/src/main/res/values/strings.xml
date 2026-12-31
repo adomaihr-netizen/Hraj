@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">محاسب حراج القات</string>
+    <string name="title_activity_main">محاسب حراج القات</string>
+    <string name="package_name">com.haraj.qat.accounting</string>
+    <string name="custom_url_scheme">com.haraj.qat.accounting</string>
+</resources>

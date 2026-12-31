@@ -1,0 +1,13 @@
+{
+  "appId": "com.haraj.qat.accounting",
+  "appName": "محاسب حراج القات",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

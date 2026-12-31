@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A2E7A"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#2dd4bf"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="132" y="106" width="212" height="264" rx="34" fill="#0d9488"/>
+  <rect x="148" y="122" width="180" height="232" rx="24" fill="#f8fafc"/>
+  <rect x="168" y="142" width="140" height="44" rx="12" fill="#0f766e"/>
+  <rect x="180" y="158" width="44" height="12" rx="6" fill="#ffffff"/>
+  <rect x="168" y="206" width="140" height="96" rx="12" fill="#ccfbf1" stroke="#14b8a6" stroke-width="6"/>
+  <line x1="215" y1="206" x2="215" y2="302" stroke="#14b8a6" stroke-width="6"/>
+  <line x1="262" y1="206" x2="262" y2="302" stroke="#14b8a6" stroke-width="6"/>
+  <line x1="168" y1="238" x2="308" y2="238" stroke="#14b8a6" stroke-width="6"/>
+  <line x1="168" y1="270" x2="308" y2="270" stroke="#14b8a6" stroke-width="6"/>
+  <path d="M188 370 L360 198" stroke="url(#tealGrad)" stroke-width="26" stroke-linecap="round"/>
+  <polygon points="392,166 322,182 376,236" fill="#2dd4bf"/>
+  <circle cx="242" cy="342" r="56" fill="url(#goldGrad)" stroke="#fef08a" stroke-width="8"/>
+  <circle cx="326" cy="344" r="52" fill="url(#goldGrad)" stroke="#fef08a" stroke-width="8"/>
+  <circle cx="282" cy="288" r="54" fill="url(#goldGrad)" stroke="#fef08a" stroke-width="8"/>
+  <path d="M122 366 C122 322, 160 314, 180 356 C158 376, 134 374, 122 366 Z" fill="#4ade80"/>
+</svg>

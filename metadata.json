@@ -1,0 +1,8 @@
+{
+  "name": "Remix المحرج اسماعيل العبد 771893088",
+  "description": "نظام محاسبي متكامل لإدارة فواتير الموردين والتوزيع، المبيعات المباشرة، كشوف الحسابات، الصندوق، والأرباح الصافية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

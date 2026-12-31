@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-family: var(--app-font-family, 'Cairo', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif);
+    font-size: var(--app-font-size, 16px);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    overscroll-behavior-y: contain;
+  }
+
+  @media (max-width: 379px) {
+    html {
+      font-size: calc(var(--app-font-size, 16px) * 0.9);
+    }
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  input[type="number"],
+  input[inputmode="decimal"],
+  input[inputmode="numeric"],
+  .font-num {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Cairo', monospace;
+    font-variant-numeric: tabular-nums lining-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  input[type="date"] {
+    font-family: var(--app-font-family, 'Cairo', Tahoma, Arial, sans-serif);
+    font-variant-numeric: tabular-nums lining-nums;
+    min-width: 0;
+  }
+}
+
+@media screen {
+  body {
+    background-color: #e7ecf3;
+  }
+
+  :where(.rounded-2xl.border, .rounded-xl.border, .rounded-lg.border) {
+    border-width: 1.5px;
+  }
+
+  :where(.border-slate-200) {
+    border-color: #94a3b8 !important;
+  }
+
+  :where(.border-slate-300) {
+    border-color: #64748b !important;
+  }
+
+  :where(.border-blue-100, .border-blue-200) {
+    border-color: #60a5fa !important;
+  }
+
+  :where(.border-emerald-200) {
+    border-color: #34d399 !important;
+  }
+
+  :where(.border-amber-200, .border-amber-300) {
+    border-color: #d97706 !important;
+  }
+
+  :where(.border-red-200, .border-rose-200) {
+    border-color: #f87171 !important;
+  }
+
+  :where(.divide-slate-200 > :not(:last-child)) {
+    border-color: #94a3b8 !important;
+  }
+
+  :where(.divide-slate-100 > :not(:last-child)) {
+    border-color: #cbd5e1 !important;
+  }
+
+  :where(.shadow-xs) {
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea).border {
+    border-width: 1.5px;
+  }
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body,
+  #root,
+  .app-shell-print-hide {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .no-print,
+  .owner-only-screen {
+    display: none !important;
+  }
+
+  body:not(.custom-portal-print),
+  body:not(.custom-portal-print) main,
+  body:not(.custom-portal-print) .print-modal-box {
+    font-family: var(--print-font-family, 'Cairo', Tahoma, Arial, sans-serif) !important;
+    font-size: var(--print-font-size, 13px) !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  body:not(.custom-portal-print) table,
+  body:not(.custom-portal-print) th,
+  body:not(.custom-portal-print) td {
+    font-family: var(--print-font-family, 'Cairo', Tahoma, Arial, sans-serif) !important;
+    font-size: var(--print-font-size, 13px) !important;
+  }
+
+  .print-only,
+  .safe-print-only {
+    display: block !important;
+  }
+
+  .print-clean-card {
+    box-shadow: none !important;
+    border: 1px solid #0f172a !important;
+  }
+
+  .overflow-x-auto,
+  .overflow-y-auto,
+  .overflow-hidden {
+    overflow: visible !important;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+  }
+
+  body.modal-open-print .app-shell-print-hide {
+    display: none !important;
+  }
+
+  body.modal-open-print .print-modal-backdrop {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: transparent !important;
+    padding: 0 !important;
+    backdrop-filter: none !important;
+  }
+
+  body.modal-open-print .print-modal-box {
+    max-height: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  .print-zoom-sizer {
+    width: 100% !important;
+    height: auto !important;
+    position: static !important;
+  }
+
+  .print-zoom-inner {
+    position: static !important;
+    width: 100% !important;
+    transform: none !important;
+    zoom: 1 !important;
+  }
+
+  body.custom-portal-print > *:not(#print-custom-portal) {
+    display: none !important;
+  }
+
+  body.custom-portal-print #print-custom-portal {
+    display: block !important;
+    width: 100% !important;
+  }
+}
+
+#print-custom-portal {
+  display: none;
+}
+
+

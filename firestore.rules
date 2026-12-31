@@ -1,0 +1,172 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['ownerId', 'email', 'displayName', 'lastDevice', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'displayName', 'lastDevice', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.lastDevice is string && data.lastDevice.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCloudVault(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'vaultKind', 'deviceLabel', 'fingerprint',
+          'companyName', 'cashOpening', 'shardCount', 'stats', 'settings',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'vaultKind', 'deviceLabel', 'fingerprint',
+          'companyName', 'cashOpening', 'shardCount', 'stats', 'settings',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.vaultKind in ['live', 'snapshot']
+        && data.deviceLabel is string && data.deviceLabel.size() <= 120
+        && data.fingerprint is string && data.fingerprint.size() <= 160
+        && data.companyName is string && data.companyName.size() <= 140
+        && data.cashOpening is number
+        && data.shardCount is int && data.shardCount >= 0 && data.shardCount <= 500
+        && data.stats is map && data.stats.keys().size() <= 20
+        && data.settings is map && data.settings.keys().size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVaultShard(data, userId, vaultId) {
+      return data.keys().hasAll([
+          'ownerId', 'vaultId', 'shardType', 'shardIndex', 'items', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'vaultId', 'shardType', 'shardIndex', 'items', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
+        && data.vaultId is string && data.vaultId == vaultId && data.vaultId.size() <= 128
+        && data.shardType in [
+          'parties', 'invoices', 'supplierSessions', 'vouchers',
+          'journalEntries', 'cashTransfers', 'cashAccounts', 'archive', 'trash'
+        ]
+        && data.shardIndex is int && data.shardIndex >= 0 && data.shardIndex <= 500
+        && data.items is list && data.items.size() >= 0 && data.items.size() <= 100
+        && (data.items.size() == 0 || data.items[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId)
+        && isOwner(userId)
+        && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'lastDevice', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId)
+        && isOwner(userId)
+        && (resource == null || existing().ownerId == request.auth.uid);
+
+      match /vaults/{vaultId} {
+        allow get: if isValidId(userId) && isValidId(vaultId)
+          && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(vaultId)
+          && isOwner(userId)
+          && isValidCloudVault(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+        allow update: if isValidId(userId) && isValidId(vaultId)
+          && isOwner(userId)
+          && isValidCloudVault(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'vaultKind', 'deviceLabel', 'fingerprint', 'companyName',
+            'cashOpening', 'shardCount', 'stats', 'settings', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+        allow delete: if isValidId(userId) && isValidId(vaultId)
+          && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        match /shards/{shardId} {
+          allow get: if isValidId(userId) && isValidId(vaultId) && isValidId(shardId)
+            && isOwner(userId)
+            && (resource == null || existing().ownerId == request.auth.uid);
+          allow list: if isOwner(userId)
+            && existing().ownerId == request.auth.uid
+            && existing().vaultId == vaultId;
+          allow create: if isValidId(userId) && isValidId(vaultId) && isValidId(shardId)
+            && isOwner(userId)
+            && isValidVaultShard(incoming(), userId, vaultId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && exists(/databases/$(database)/documents/users/$(userId)/vaults/$(vaultId))
+            && get(/databases/$(database)/documents/users/$(userId)/vaults/$(vaultId)).data.ownerId == request.auth.uid;
+          allow update: if isValidId(userId) && isValidId(vaultId) && isValidId(shardId)
+            && isOwner(userId)
+            && isValidVaultShard(incoming(), userId, vaultId)
+            && incoming().ownerId == existing().ownerId
+            && incoming().vaultId == existing().vaultId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'shardType', 'shardIndex', 'items', 'updatedAt'
+            ])
+            && exists(/databases/$(database)/documents/users/$(userId)/vaults/$(vaultId))
+            && get(/databases/$(database)/documents/users/$(userId)/vaults/$(vaultId)).data.ownerId == request.auth.uid;
+          allow delete: if isValidId(userId) && isValidId(vaultId) && isValidId(shardId)
+            && isOwner(userId)
+            && (resource == null || existing().ownerId == request.auth.uid);
+        }
+      }
+    }
+  }
+}

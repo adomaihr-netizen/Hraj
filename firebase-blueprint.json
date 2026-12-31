@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Cloud sync account profile owned strictly by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this account.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "maxLength": 120
+        },
+        "lastDevice": {
+          "type": "string",
+          "description": "Label of the last synced device.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "displayName",
+        "lastDevice",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudVault": {
+      "title": "CloudVault",
+      "description": "Metadata header for a live sync or snapshot accounting backup vault.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable vault title.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "vaultKind": {
+          "type": "string",
+          "enum": ["live", "snapshot"],
+          "description": "Whether this vault is the continuous live mirror or a point-in-time snapshot."
+        },
+        "deviceLabel": {
+          "type": "string",
+          "description": "Origin device label.",
+          "maxLength": 120
+        },
+        "fingerprint": {
+          "type": "string",
+          "description": "Deterministic accounting state fingerprint.",
+          "maxLength": 160
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Business name stored in settings.",
+          "maxLength": 140
+        },
+        "cashOpening": {
+          "type": "number",
+          "description": "Opening cash balance."
+        },
+        "shardCount": {
+          "type": "integer",
+          "description": "Number of shard documents under this vault."
+        },
+        "stats": {
+          "type": "object",
+          "description": "Summary counts for parties, invoices, sessions, vouchers, journals, transfers, cashAccounts, and trash."
+        },
+        "settings": {
+          "type": "object",
+          "description": "Compact accounting, display, haraj rate, and sync settings."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "vaultKind",
+        "deviceLabel",
+        "fingerprint",
+        "companyName",
+        "cashOpening",
+        "shardCount",
+        "stats",
+        "settings",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaultShard": {
+      "title": "VaultShard",
+      "description": "Chunked shard of accounting entities inside a cloud vault.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vaultId": {
+          "type": "string",
+          "description": "Parent vault ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "shardType": {
+          "type": "string",
+          "enum": [
+            "parties",
+            "invoices",
+            "supplierSessions",
+            "vouchers",
+            "journalEntries",
+            "cashTransfers",
+            "cashAccounts",
+            "archive",
+            "trash"
+          ],
+          "description": "Category of records stored in this shard."
+        },
+        "shardIndex": {
+          "type": "integer",
+          "description": "Zero-based shard sequence index."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded chunk (<= 80 records) of accounting objects."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "vaultId",
+        "shardType",
+        "shardIndex",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccount"
+      },
+      "description": "Private user account root document containing verified Google email and last synced device."
+    },
+    "/users/{userId}/vaults/{vaultId}": {
+      "schema": {
+        "$ref": "#/entities/CloudVault"
+      },
+      "description": "User-owned cloud backup vaults (live primary sync and named snapshots)."
+    },
+    "/users/{userId}/vaults/{vaultId}/shards/{shardId}": {
+      "schema": {
+        "$ref": "#/entities/VaultShard"
+      },
+      "description": "Bounded record shards for parties, invoices, supplierSessions, vouchers, journalEntries, cashTransfers, cashAccounts, logo archive, and trash."
+    }
+  }
+}
