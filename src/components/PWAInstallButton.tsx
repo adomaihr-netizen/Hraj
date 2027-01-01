@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Monitor, Smartphone, X } from 'lucide-react';
+import { Download, ExternalLink, Monitor, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface PWAInstallButtonProps {
@@ -13,7 +13,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   fullWidth = false,
   label,
 }) => {
-  const { isInstallable, isInstalled, platform, isFileProtocol, install } = usePWAInstall();
+  const { isInstallable, isInstalled, platform, isFileProtocol, isInIframe, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
 
   if (isInstalled || isFileProtocol) {
@@ -93,6 +93,24 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 <X className="h-4 w-4" />
               </button>
             </div>
+
+            {isInIframe && typeof window !== 'undefined' && (
+              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
+                <p className="font-bold">التطبيق مفتوح الآن داخل نافذة المعاينة:</p>
+                <p className="mt-1 text-[11px] text-amber-900">
+                  افتح الصفحة المستقلة أولاً بالزر أدناه ثم اضغط «تثبيت كتطبيق مستقل» ليُثبَّت كبرنامج مستقل وليس اختصار متصفح.
+                </p>
+                <a
+                  href={window.location.origin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2.5 flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white hover:bg-teal-800"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  <span>فتح صفحة التثبيت المستقلة</span>
+                </a>
+              </div>
+            )}
 
             {platform === 'ios' ? (
               <div className="mt-3 space-y-2 text-xs leading-relaxed text-slate-700">

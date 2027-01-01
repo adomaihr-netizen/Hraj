@@ -47,6 +47,15 @@ function detectPlatform(): InstallPlatform {
   return 'desktop';
 }
 
+function detectInIframe(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
     () => globalDeferredPrompt
@@ -56,6 +65,7 @@ export function usePWAInstall() {
   const [isFileProtocol, setIsFileProtocol] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.location.protocol === 'file:' : false
   );
+  const [isInIframe] = useState<boolean>(() => detectInIframe());
 
   useEffect(() => {
     setIsFileProtocol(window.location.protocol === 'file:');
@@ -112,6 +122,7 @@ export function usePWAInstall() {
     isIOS: platform === 'ios',
     platform,
     isFileProtocol,
+    isInIframe,
     install,
   };
 }
