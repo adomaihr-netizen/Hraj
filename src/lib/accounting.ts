@@ -1916,6 +1916,7 @@ export function buildDetailedStatement(
     excessDiscount: number;
     refType: 'opening' | 'invoice' | 'session' | 'voucher' | 'journal';
     refId?: string;
+    idSuffix?: string;
   }
 
   const events: RawEvent[] = [];
@@ -2093,38 +2094,35 @@ export function buildDetailedStatement(
     if (matchesParty(j.fromPartyName)) {
       const toNorm = normalizeArabicSearch(j.toPartyName);
       const noteMentionsOpposite =
-        hideSensitive && toNorm.length >= 2 && normalizeArabicSearch(rawNote).includes(toNorm);
-      const safeDesc = !rawNote || noteMentionsOpposite ? 'قيد تسوية مالية' : rawNote;
+        toNorm.length >= 2 && normalizeArabicSearch(rawNote).includes(toNorm);
+      const safeDesc = !rawNote || noteMentionsOpposite ? 'سند قيد مدين (عليه)' : rawNote;
       events.push({
         date: j.date,
         order: 4,
         kindLabel: 'سند قيد (مدين)',
         partyName: j.fromPartyName,
-        description: hideSensitive
-          ? safeDesc
-          : `قيد إلى حساب: ${j.toPartyName}${rawNote ? ` · ${rawNote}` : ''}`,
+        description: safeDesc,
         debit: j.amount || 0,
         receipt: 0,
-        payment: 0,
+        payment: j.amount || 0,
         discount: 0,
         excessDiscount: 0,
         refType: 'journal',
         refId: j.id,
+        idSuffix: 'from',
       });
     }
     if (matchesParty(j.toPartyName)) {
       const fromNorm = normalizeArabicSearch(j.fromPartyName);
       const noteMentionsOpposite =
-        hideSensitive && fromNorm.length >= 2 && normalizeArabicSearch(rawNote).includes(fromNorm);
-      const safeDesc = !rawNote || noteMentionsOpposite ? 'قيد تسوية مالية' : rawNote;
+        fromNorm.length >= 2 && normalizeArabicSearch(rawNote).includes(fromNorm);
+      const safeDesc = !rawNote || noteMentionsOpposite ? 'سند قيد دائن (له)' : rawNote;
       events.push({
         date: j.date,
         order: 4,
         kindLabel: 'سند قيد (دائن)',
         partyName: j.toPartyName,
-        description: hideSensitive
-          ? safeDesc
-          : `قيد من حساب: ${j.fromPartyName}${rawNote ? ` · ${rawNote}` : ''}`,
+        description: safeDesc,
         debit: 0,
         receipt: j.amount || 0,
         payment: 0,
@@ -2132,6 +2130,7 @@ export function buildDetailedStatement(
         excessDiscount: 0,
         refType: 'journal',
         refId: j.id,
+        idSuffix: 'to',
       });
     }
   }
@@ -2167,6 +2166,9 @@ export function buildDetailedStatement(
     if (ev.refType === 'voucher') {
       if (ev.kindLabel === 'سند قبض') totalReceipts = round2(totalReceipts + ev.receipt);
       else totalPayments = round2(totalPayments + ev.payment);
+    } else if (ev.refType === 'journal') {
+      if (ev.receipt > 0) totalReceipts = round2(totalReceipts + ev.receipt);
+      else if (ev.payment > 0) totalPayments = round2(totalPayments + ev.payment);
     }
     totalDiscounts = round2(totalDiscounts + ev.discount + ev.excessDiscount);
 
@@ -2174,7 +2176,7 @@ export function buildDetailedStatement(
     const runningBalance = round2(prevRun + delta);
 
     rows.push({
-      id: `${ev.refType}_${ev.refId || rows.length}`,
+      id: `${ev.refType}_${ev.idSuffix ? `${ev.idSuffix}_` : ''}${ev.refId || rows.length}`,
       date: ev.date,
       kindLabel: ev.kindLabel,
       partyName: ev.partyName,

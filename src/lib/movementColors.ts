@@ -76,7 +76,11 @@ export const MOVEMENT_COLORS: Record<MovementKindColorKey, MovementColorStyle> =
 export function inferMovementColorKey(refType: string, kindLabel = ''): MovementKindColorKey {
   if (refType === 'invoice') return 'invoice';
   if (refType === 'session') return 'session';
-  if (refType === 'journal') return 'journal';
+  if (refType === 'journal') {
+    if (kindLabel.includes('مدين') || kindLabel.includes('صرف')) return 'payment';
+    if (kindLabel.includes('دائن') || kindLabel.includes('قبض')) return 'receipt';
+    return 'journal';
+  }
   if (refType === 'opening') return 'opening';
   if (kindLabel.includes('صرف')) return 'payment';
   return 'receipt';

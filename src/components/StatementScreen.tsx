@@ -463,8 +463,8 @@ export const StatementScreen: React.FC<StatementScreenProps> = ({
       title,
       `رصيد سابق: ${formatBalanceLabel(detailed.prevBalance)}`,
       `المبيعات (عليه): ${formatNum(detailed.totalDebits)}`,
-      `سندات القبض: ${formatNum(detailed.totalReceipts)}`,
-      `سندات الصرف: ${formatNum(detailed.totalPayments)}`,
+      `إجمالي سندات القبض والقيود الدائنة: ${formatNum(detailed.totalReceipts)}`,
+      `إجمالي سندات الصرف والقيود المدينة: ${formatNum(detailed.totalPayments)}`,
       `الخصومات: ${formatNum(detailed.totalDiscounts)}`,
       `الرصيد النهائي: ${formatBalanceLabel(detailed.finalBalance)}`,
     ];
@@ -1332,10 +1332,21 @@ export const StatementScreen: React.FC<StatementScreenProps> = ({
             )
         );
 
+        const journalDebit = round2(
+          (state.journalEntries || [])
+            .filter((j) => normalizeArabicSearch(j.fromPartyName) === key)
+            .reduce((s, j) => s + (j.amount || 0), 0)
+        );
+        const journalCredit = round2(
+          (state.journalEntries || [])
+            .filter((j) => normalizeArabicSearch(j.toPartyName) === key)
+            .reduce((s, j) => s + (j.amount || 0), 0)
+        );
+
         if (targetType === 'عميل') {
           const custInvs = state.invoices.filter((i) => normalizeArabicSearch(i.customerName) === key);
           const invTotal = round2(custInvs.reduce((s, i) => s + i.total, 0));
-          const settled = round2(voucherReceiptNet - voucherPaymentNet);
+          const settled = round2(voucherReceiptNet + journalCredit - voucherPaymentNet - journalDebit);
           const netBal = getPartyNetBalance(state, name);
           return { name, opening, total: invTotal, settled, netBal };
         }
@@ -1346,7 +1357,7 @@ export const StatementScreen: React.FC<StatementScreenProps> = ({
           const supTotal = round2(
             sessList.reduce((s, x) => s + (x.netSupp || 0) + (x.priorDebtApplied || 0), 0)
           );
-          const settled = round2(voucherPaymentNet - voucherReceiptNet);
+          const settled = round2(voucherPaymentNet + journalDebit - voucherReceiptNet - journalCredit);
           const netBal = getPartyNetBalance(state, name);
           return { name, opening, total: supTotal, settled, netBal };
         }
@@ -1355,8 +1366,8 @@ export const StatementScreen: React.FC<StatementScreenProps> = ({
         return {
           name,
           opening,
-          total: voucherPaymentNet,
-          settled: voucherReceiptNet,
+          total: round2(voucherPaymentNet + journalDebit),
+          settled: round2(voucherReceiptNet + journalCredit),
           netBal,
         };
       });
@@ -1855,11 +1866,11 @@ export const StatementScreen: React.FC<StatementScreenProps> = ({
                 <span className="font-num">{formatNum(detailed.totalDebits)}</span>
               </div>
               <div className="flex justify-between bg-emerald-50/70 px-4 py-2.5 text-emerald-800">
-                <span>إجمالي سندات القبض</span>
+                <span>إجمالي سندات القبض والقيود الدائنة</span>
                 <span className="font-num">{formatNum(detailed.totalReceipts)}</span>
               </div>
               <div className="flex justify-between bg-red-50/70 px-4 py-2.5 text-red-800">
-                <span>إجمالي سندات الصرف</span>
+                <span>إجمالي سندات الصرف والقيود المدينة</span>
                 <span className="font-num">{formatNum(detailed.totalPayments)}</span>
               </div>
               <div className="flex justify-between px-4 py-2.5 text-slate-700">
